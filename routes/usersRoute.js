@@ -3,9 +3,11 @@ import { getUsers, getUser, createUser, updateUser, deleteUser, getCountUsers } 
 import validateSchema from "../middlewares/validateSchema.js";
 import usersSchema, { usersUpdateSchema } from "../schemas/usersSchema.js";
 import verifyToken, { requireAdmin } from "../middlewares/verifyToken.js";
+import { validateNumericParams } from "../middlewares/validateParams.js";
 import { asyncHandler } from "../utils/httpError.js";
 
 const usersRoute = Router();
+validateNumericParams(usersRoute, "id");
 
 usersRoute.get('/', requireAdmin, asyncHandler(getUsers));
 usersRoute.get('/count', asyncHandler(getCountUsers));

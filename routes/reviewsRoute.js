@@ -13,12 +13,15 @@ import {
 } from "../controllers/reviewsController.js";
 import validateSchema from "../middlewares/validateSchema.js";
 import reviewsSchema from "../schemas/reviewsSchema.js";
-import verifyToken from "../middlewares/verifyToken.js";
+import verifyToken, { requireAdmin } from "../middlewares/verifyToken.js";
+import { validateNumericParams } from "../middlewares/validateParams.js";
 import { asyncHandler } from "../utils/httpError.js";
 
 const reviewRouter = Router();
+validateNumericParams(reviewRouter, "reviewId", "placeId");
 
-reviewRouter.get("/", asyncHandler(getReviews));
+// Full table dump: admins only
+reviewRouter.get("/", requireAdmin, asyncHandler(getReviews));
 reviewRouter.get("/filtered", asyncHandler(getReviewsByPlaceIdAndBarrierId));
 reviewRouter.get("/count", asyncHandler(getReviewsCount));
 reviewRouter.get("/user", verifyToken, asyncHandler(getReviewsByUser));

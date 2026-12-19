@@ -1,3 +1,5 @@
+import { Op } from "sequelize";
+import sequelize from "../db/index.js";
 import Barrier from "../models/BarrierModel.js";
 import BarrierReview from "../models/BarrierReviewsModel.js";
 import { findOwnReviewOrFail } from "./reviewsController.js";
@@ -55,4 +57,25 @@ export const deleteBarrierReviewsByReviewId = async (req, res) => {
     await findOwnReviewOrFail(reviewId, req.userId);
     const deleted = await BarrierReview.destroy({ where: { reviewId } });
     res.status(200).json({ message: "Barrier Reviews deleted successfully", deleted });
+};
+
+// Replaces all barrier ratings of a review in one request and one transaction
+export const replaceBarrierReviewsByReviewId = async (req, res) => {
+    const reviewId = Number(req.params.reviewId);
+    const { ratings } = req.body;
+    await findOwnReviewOrFail(reviewId, req.userId);
+
+    const barrierIds = [...new Set(ratings.map((rating) => rating.barrierId))];
+    if (barrierIds.length !== ratings.length) throw new HttpError(400, "Each barrier may only be rated once");
+    const knownBarriers = await Barrier.count({ where: { id: { [Op.in]: barrierIds } } });
+    if (knownBarriers !== barrierIds.length) throw new HttpError(400, "Unknown barrier");
+
+    const saved = await sequelize.transaction(async (transaction) => {
+        await BarrierReview.destroy({ where: { reviewId }, transaction });
+        return BarrierReview.bulkCreate(
+            ratings.map(({ barrierId, reviews }) => ({ reviewId, barrierId, reviews })),
+            { transaction }
+        );
+    });
+    res.status(200).json(saved);
 };

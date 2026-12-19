@@ -3,9 +3,11 @@ import { getPlaceCategories, createPlaceCategory, getPlaceCategory, updatePlaceC
 import validateSchema from "../middlewares/validateSchema.js";
 import placeCategoriesSchema from "../schemas/placeCategoriesSchema.js";
 import { requireAdmin } from "../middlewares/verifyToken.js";
+import { validateNumericParams } from "../middlewares/validateParams.js";
 import { asyncHandler } from "../utils/httpError.js";
 
 const placeCategoriesRouter = Router();
+validateNumericParams(placeCategoriesRouter, "id");
 
 placeCategoriesRouter.get("/", asyncHandler(getPlaceCategories));
 placeCategoriesRouter.get("/selected", asyncHandler(getSelectedPlaceCategories));

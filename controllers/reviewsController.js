@@ -129,7 +129,11 @@ export const deleteReview = async (req, res) => {
 
 export const getReviewsByPlaceIdAndBarrierId = async (req, res) => {
     const { placeId, barrierId } = req.query;
-    if (!placeId || !barrierId) throw new HttpError(400, "placeId and barrierId are required");
+    // Query values could be arrays or objects (?a[]=1), so only plain digit strings are accepted
+    const isDigits = (value, max) => typeof value === "string" && new RegExp(`^\\d{1,${max}}$`).test(value);
+    if (!isDigits(placeId, 20) || !isDigits(barrierId, 10)) {
+        throw new HttpError(400, "placeId and barrierId must be numbers");
+    }
 
     const reviews = await BarrierReview.findAll({
         where: { barrierId },

@@ -22,6 +22,8 @@ const BarrierReview = sequelize.define('BarrierReview', {
         type: DataTypes.TEXT,
         allowNull: true,
     }
+}, {
+    indexes: [{ fields: ["reviewId"] }, { fields: ["barrierId"] }],
 });
 
 export default BarrierReview;

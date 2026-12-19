@@ -57,3 +57,35 @@ const removeFile = async (dir, filename) => {
 
 export const deleteReviewPhoto = (filename) => removeFile(REVIEW_PHOTOS_DIR, filename);
 export const deleteProfilePhotoFile = (filename) => removeFile(PROFILE_PHOTOS_DIR, filename);
+
+// The MIME type is only what the browser claims, so the file content is checked as well
+const SIGNATURES = {
+  ".jpg": [0xff, 0xd8, 0xff],
+  ".png": [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a],
+};
+
+const hasImageSignature = async (file) => {
+  const expected = SIGNATURES[allowedMimeTypes[file.mimetype]];
+  if (!expected) return false;
+  const handle = await fs.promises.open(file.path, "r");
+  try {
+    const buffer = Buffer.alloc(expected.length);
+    const { bytesRead } = await handle.read(buffer, 0, expected.length, 0);
+    return bytesRead === expected.length && expected.every((byte, i) => buffer[i] === byte);
+  } finally {
+    await handle.close();
+  }
+};
+
+// Runs after multer: rejects the request and removes all stored files if one isn't a real image
+export const verifyImageContent = async (req, res, next) => {
+  const files = req.files || (req.file ? [req.file] : []);
+  try {
+    const results = await Promise.all(files.map(hasImageSignature));
+    if (results.every(Boolean)) return next();
+    await Promise.all(files.map((file) => fs.promises.unlink(file.path).catch(() => {})));
+    res.status(400).json({ message: "Only JPEG and PNG images are allowed" });
+  } catch (error) {
+    next(error);
+  }
+};

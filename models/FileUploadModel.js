@@ -19,6 +19,8 @@ const FileUpload = sequelize.define("FileUpload", {
         type: DataTypes.STRING,
         allowNull: false,
     },
+}, {
+    indexes: [{ fields: ["reviewId"] }, { fields: ["fileName"] }],
 });
 
 

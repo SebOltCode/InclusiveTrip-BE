@@ -3,9 +3,11 @@ import { getRoles, getRole, createRole, updateRole, deleteRole } from "../contro
 import validateSchema from "../middlewares/validateSchema.js";
 import rolesSchema from "../schemas/rolesSchema.js";
 import { requireAdmin } from "../middlewares/verifyToken.js";
+import { validateNumericParams } from "../middlewares/validateParams.js";
 import { asyncHandler } from "../utils/httpError.js";
 
 const rolesRoute = Router();
+validateNumericParams(rolesRoute, "id");
 
 rolesRoute.get('/', asyncHandler(getRoles));
 rolesRoute.get('/:id', asyncHandler(getRole));

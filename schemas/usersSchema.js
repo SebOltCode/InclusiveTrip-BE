@@ -1,4 +1,5 @@
 import Joi from "joi";
+import { BCRYPT_MAX_BYTES } from "../utils/auth.js";
 
 const firstName = Joi.string().max(255).messages({
   "string.base": "First name must be a string",
@@ -16,10 +17,15 @@ const email = Joi.string().email().max(255).messages({
   "string.email": "Email must be a valid email address",
   "any.required": "Email is required",
 });
-const password = Joi.string().min(8).max(128).messages({
+// bcrypt ignores everything after 72 bytes, so longer passwords are rejected instead of silently cut
+const password = Joi.string().min(8).max(BCRYPT_MAX_BYTES).custom((value, helpers) =>
+  Buffer.byteLength(value, "utf8") > BCRYPT_MAX_BYTES ? helpers.error("string.maxBytes") : value
+).messages({
   "string.base": "Password must be a string",
   "string.empty": "Password is required",
   "string.min": "Password must be at least 8 characters long",
+  "string.max": `Password must not be longer than ${BCRYPT_MAX_BYTES} characters`,
+  "string.maxBytes": `Password must not be longer than ${BCRYPT_MAX_BYTES} bytes`,
   "any.required": "Password is required",
 });
 const roleId = Joi.number().integer().messages({
@@ -49,13 +55,18 @@ const usersSchema = Joi.object({
 });
 
 // Partial update; roleId/blocked are additionally restricted to admins in the controller
+// Changing the own email or password additionally requires the current password (checked in the controller)
 export const usersUpdateSchema = Joi.object({
   firstName,
   lastName,
   email,
   password,
+  currentPassword: Joi.string().max(1024).messages({
+    "string.base": "Current password must be a string",
+    "string.empty": "Current password is required",
+  }),
   roleId,
   blocked,
-}).min(1);
+}).or("firstName", "lastName", "email", "password", "roleId", "blocked");
 
 export default usersSchema;

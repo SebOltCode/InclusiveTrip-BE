@@ -17,3 +17,11 @@ const barriersReviewsSchema = Joi.object({
     })
 });
 export default barriersReviewsSchema;
+
+// All ratings of one review at once (the reviewId comes from the URL)
+export const barrierRatingsSchema = Joi.object({
+    ratings: Joi.array().max(50).items(Joi.object({
+        barrierId: Joi.number().integer().positive().required(),
+        reviews: Joi.number().integer().min(1).max(5).required(),
+    })).required(),
+});

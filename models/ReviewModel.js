@@ -14,6 +14,8 @@ const Review = sequelize.define("Review", {
         type: DataTypes.STRING,
         allowNull: false,
     },
+}, {
+    indexes: [{ fields: ["placeId"] }, { fields: ["userId"] }],
 });
 
 export default Review;

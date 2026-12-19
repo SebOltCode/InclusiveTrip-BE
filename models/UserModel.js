@@ -39,11 +39,18 @@ const User = sequelize.define("User", {
         allowNull: false,
         defaultValue: false,
     },
+    // Part of every login token; increasing it invalidates all existing tokens (logout, password change)
+    tokenVersion: {
+        type: DataTypes.INTEGER,
+        allowNull: false,
+        defaultValue: 0,
+    },
 }, {
     // The password hash is never loaded unless explicitly requested via User.scope("withPassword")
     defaultScope: {
         attributes: { exclude: ["password"] },
     },
+    indexes: [{ fields: ["roleId"] }],
     scopes: {
         withPassword: {
             attributes: { include: ["password"] },
@@ -55,6 +62,7 @@ const User = sequelize.define("User", {
 User.prototype.toJSON = function () {
     const values = { ...this.get() };
     delete values.password;
+    delete values.tokenVersion;
     return values;
 };
 
