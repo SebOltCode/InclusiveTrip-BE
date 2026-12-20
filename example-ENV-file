@@ -1,3 +1,8 @@
-PG_URI=your SQL database connection-sring
-JWT_SECRET=  a random string
-FRONTEND_URL = FRONTEND_URL
+PG_URI=your SQL database connection-string
+JWT_SECRET=a long random string (at least 32 characters; the server refuses to start in production otherwise)
+FRONTEND_URL=URL of the frontend (for CORS and the CSRF origin check, e.g. https://inclusivetrip.onrender.com)
+BASE_URL=public URL of this backend (used for upload links)
+NODE_ENV=production on the server (secure cross-site cookie)
+# Optional:
+# TRUST_PROXY=number of reverse proxies in front of the app (default 1 in production, needed for rate limiting)
+# DB_LOGGING=true to log every SQL query

@@ -1,4 +1,6 @@
 import sequelize from "../db/index.js";
+import seed from "../db/seed.js";
+import migrate from "../db/migrate.js";
 import Review from "./ReviewModel.js";
 import BarrierReview from "./BarrierReviewsModel.js";
 import PlaceCategory from "./PlaceCategoryModel.js";
@@ -27,4 +29,6 @@ BarrierReview.belongsTo(Review, { foreignKey: 'reviewId' });
 
 
 await sequelize.sync();
+await migrate();
 console.log("All models were synchronized successfully.");
+await seed();

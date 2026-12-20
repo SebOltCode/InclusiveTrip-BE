@@ -1,6 +1,5 @@
 import sequelize from "../db/index.js";
 import { DataTypes } from "sequelize";
-import BarrierReview from "./BarrierReviewsModel.js";
 
 const Review = sequelize.define("Review", {
     placeName: {
@@ -15,9 +14,8 @@ const Review = sequelize.define("Review", {
         type: DataTypes.STRING,
         allowNull: false,
     },
+}, {
+    indexes: [{ fields: ["placeId"] }, { fields: ["userId"] }],
 });
-
-
-
 
 export default Review;
